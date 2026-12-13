@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Feliz Cumpleaños! - Álbum de Recuerdos</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Caveat (manuscrita) y Plus Jakarta Sans (moderna y legible) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti para la celebración -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-primary: #fdf8f5;
+            --bg-secondary: #ffffff;
+            --text-primary: #292524;
+            --text-secondary: #57534e;
+            --accent: #d97706;
+            --accent-hover: #b45309;
+            --accent-soft: #fef3c7;
+            --card-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.12), 0 4px 10px -4px rgba(0, 0, 0, 0.06);
+            --polaroid-bg: #ffffff;
+            --polaroid-border: #f5f5f4;
+        }
+
+        /* Tema Pastel Rosa / Lavanda */
+        [data-theme="pastel"] {
+            --bg-primary: #fdf2f8;
+            --bg-secondary: #ffffff;
+            --text-primary: #3b0764;
+            --text-secondary: #6b21a8;
+            --accent: #db2777;
+            --accent-hover: #be185d;
+            --accent-soft: #fce7f3;
+            --polaroid-bg: #ffffff;
+            --polaroid-border: #fbcfe8;
+        }
+
+        /* Tema Nocturno Estrellado */
+        [data-theme="nocturno"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --accent: #f59e0b;
+            --accent-hover: #d97706;
+            --accent-soft: #334155;
+            --card-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.5);
+            --polaroid-bg: #f8fafc;
+            --polaroid-border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.4s ease, color 0.4s ease;
+            overflow-x: hidden;
+        }
+
+        .font-handwriting {
+            font-family: 'Caveat', cursive;
+        }
+
+        /* Patrón sutil de fondo */
+        .bg-pattern {
+            background-image: radial-gradient(var(--accent) 0.75px, transparent 0.75px);
+            background-size: 28px 28px;
+            background-position: 0 0;
+        }
+
+        /* Estilos 3D Flip para las tarjetas Polaroid */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+
+        .polaroid-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .polaroid-card.flipped .polaroid-inner {
+            transform: rotateY(180deg);
+        }
+
+        .polaroid-front, .polaroid-back {
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            background-color: var(--polaroid-bg);
+            color: #1c1917; /* Texto oscuro dentro de la Polaroid blanca siempre legible */
+            border: 1px solid var(--polaroid-border);
+            box-shadow: var(--card-shadow);
+            border-radius: 6px;
+        }
+
+        .polaroid-back {
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform: rotateY(180deg);
+            background-image: repeating-linear-gradient(transparent, transparent 27px, #e5e7eb 28px);
+        }
+
+        /* Inclinación orgánica de las tarjetas en escritorio */
+        @media (min-width: 768px) {
+            .polaroid-wrapper:nth-child(odd) {
+                transform: rotate(-1.5deg);
+            }
+            .polaroid-wrapper:nth-child(even) {
+                transform: rotate(1.5deg);
+            }
+            .polaroid-wrapper:nth-child(3n) {
+                transform: rotate(-0.8deg);
+            }
+            .polaroid-wrapper:hover {
+                transform: rotate(0deg) translateY(-6px) scale(1.01);
+                z-index: 20;
+            }
+        }
+
+        .polaroid-wrapper {
+            transition: transform 0.35s ease, z-index 0s;
+        }
+
+        /* Animación de ondas de audio */
+        .wave-bar {
+            width: 3px;
+            border-radius: 9999px;
+            background-color: var(--accent);
+            transition: height 0.15s ease;
+        }
+
+        .playing .wave-bar {
+            animation: soundWave 0.8s ease-in-out infinite alternate;
+        }
+
+        .playing .wave-bar:nth-child(1) { animation-delay: 0.1s; }
+        .playing .wave-bar:nth-child(2) { animation-delay: 0.3s; }
+        .playing .wave-bar:nth-child(3) { animation-delay: 0.0s; }
+        .playing .wave-bar:nth-child(4) { animation-delay: 0.4s; }
+        .playing .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+        .playing .wave-bar:nth-child(6) { animation-delay: 0.5s; }
+        .playing .wave-bar:nth-child(7) { animation-delay: 0.15s; }
+        .playing .wave-bar:nth-child(8) { animation-delay: 0.35s; }
+
+        @keyframes soundWave {
+            0% { height: 22%; }
+            100% { height: 95%; }
+        }
+
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.5);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-amber-200 selection:text-amber-900">
+
+    <!-- Notificación Toast Flotante (Reemplaza alert()) -->
+    <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none w-11/12 max-w-md"></div>
+
+    <!-- =====================================================================
+         1. PANTALLA DE BIENVENIDA (PORTADA DE REGALO)
+    ====================================================================== -->
+    <section id="welcome-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 transition-all duration-700" style="background-color: var(--bg-primary);">
+        <div class="absolute inset-0 bg-pattern opacity-15 pointer-events-none"></div>
+        
+        <div class="relative z-10 max-w-lg w-full text-center p-8 sm:p-10 rounded-3xl shadow-2xl border backdrop-blur-md transition-all"
+             style="background-color: var(--bg-secondary); border-color: var(--accent-soft);">
+            
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full mb-6 text-4xl shadow-inner animate-bounce"
+                 style="background-color: var(--accent-soft); color: var(--accent);">
+                🎁
+            </div>
+
+            <p id="welcome-subtitle" class="text-xs sm:text-sm uppercase tracking-widest font-bold mb-2 opacity-75" style="color: var(--accent);">
+                Un detalle especial para ti
+            </p>
+
+            <h1 id="welcome-title" class="font-handwriting text-5xl sm:text-6xl font-bold mb-4 leading-tight">
+                ¡Feliz Cumpleaños, Sofía!
+            </h1>
+
+            <p id="welcome-message" class="text-sm sm:text-base mb-8 leading-relaxed opacity-85" style="color: var(--text-secondary);">
+                He reunido algunos de nuestros mejores momentos, fotos y notas de voz para recordarte lo increíble que eres. Sube el volumen y disfruta.
+            </p>
+
+            <!-- Campo de clave secreta (Solo visible si está activado) -->
+            <div id="password-gate" class="hidden mb-6 text-left">
+                <label class="block text-xs font-semibold uppercase tracking-wider mb-1.5 opacity-80">
+                    <i class="fa-solid fa-lock mr-1"></i> Clave secreta para abrir:
+                </label>
+                <div class="flex gap-2">
+                    <input type="password" id="password-input" placeholder="Escribe la clave..."
+                           class="w-full px-4 py-3 rounded-xl border text-sm focus:outline-none focus:ring-2 transition"
+                           style="background-color: var(--bg-primary); border-color: var(--accent-soft); color: var(--text-primary);">
+                </div>
+                <p id="password-hint-display" class="text-xs mt-1.5 italic opacity-70"></p>
+            </div>
+
+            <button id="open-gift-btn" onclick="handleOpenGift()"
+                    class="w-full sm:w-auto px-8 py-4 rounded-2xl font-bold text-white text-base sm:text-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-3 mx-auto cursor-pointer"
+                    style="background-color: var(--accent);">
+                <span>Abrir Regalo</span>
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         2. CONTENIDO PRINCIPAL: ÁLBUM POLAROID
+    ====================================================================== -->
+    <main id="album-main" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 opacity-0 transition-opacity duration-700">
+        
+        <!-- Cabecera del Álbum -->
+        <header class="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold mb-4 shadow-sm"
+                 style="background-color: var(--accent-soft); color: var(--accent);">
+                <i class="fa-solid fa-camera-retro"></i>
+                <span>Álbum de Recuerdos & Notas de Voz</span>
+            </div>
+            <h2 id="album-header-title" class="font-handwriting text-5xl sm:text-6xl font-bold mb-3">
+                ¡Feliz Cumpleaños, Sofía!
+            </h2>
+            <p id="album-header-desc" class="text-sm sm:text-base opacity-80 leading-relaxed" style="color: var(--text-secondary);">
+                Haz clic en <i class="fa-solid fa-play mx-1 text-xs"></i> para escuchar cada nota de voz y toca la foto o el botón <i class="fa-solid fa-rotate mx-1 text-xs"></i> para leer la historia detrás del momento.
+            </p>
+        </header>
+
+        <!-- Cuadrícula de Tarjetas Polaroid -->
+        <div id="polaroid-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10 pb-24">
+            <!-- Las tarjetas se renderizan dinámicamente aquí -->
+        </div>
+
+        <!-- Pie de página -->
+        <footer class="text-center py-8 border-t opacity-70 text-xs sm:text-sm" style="border-color: var(--accent-soft);">
+            <p>Hecho con ❤️ especialmente para tu cumpleaños</p>
+            <button onclick="replayConfetti()" class="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium hover:opacity-100 transition cursor-pointer"
+                    style="background-color: var(--accent-soft); color: var(--accent);">
+                🎉 Lanzar más confeti
+            </button>
+        </footer>
+    </main>
+
+    <!-- =====================================================================
+         3. BOTÓN FLOTANTE DE MODO EDICIÓN (Se oculta en la versión exportada)
+    ====================================================================== -->
+    <div id="floating-controls" class="fixed bottom-5 right-5 z-40 flex items-center gap-2">
+        <button id="toggle-edit-btn" onclick="toggleEditPanel()"
+                class="px-5 py-3.5 rounded-full font-semibold text-sm text-white shadow-2xl hover:scale-105 active:scale-95 transition-all flex items-center gap-2.5 cursor-pointer"
+                style="background-color: var(--accent);">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <span id="toggle-edit-text">Editar Regalo</span>
+        </button>
+    </div>
+
+    <!-- =====================================================================
+         4. PANEL LATERAL / MODAL DE MODO EDICIÓN
+    ====================================================================== -->
+    <aside id="edit-panel" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex justify-end transition-opacity">
+        <div class="w-full max-w-xl bg-white text-stone-800 h-full overflow-y-auto shadow-2xl flex flex-col">
+            
+            <!-- Barra superior del editor -->
+            <div class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-stone-200 px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-lg text-stone-900 flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-600"></i>
+                        Personalizar Regalo
+                    </h3>
+                    <p class="text-xs text-stone-500">Los cambios se guardan automáticamente en tu navegador</p>
+                </div>
+                <button onclick="toggleEditPanel()" class="p-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 transition cursor-pointer" title="Ver como Regalo">
+                    <i class="fa-solid fa-eye mr-1"></i> Vista Previa
+                </button>
+            </div>
+
+            <!-- Pestañas de navegación del editor -->
+            <div class="flex border-b border-stone-200 px-6 bg-stone-50">
+                <button onclick="switchEditorTab('general')" id="tab-general" class="py-3 px-4 text-sm font-semibold border-b-2 border-amber-600 text-amber-700 cursor-pointer">
+                    1. Portada y Tema
+                </button>
+                <button onclick="switchEditorTab('memories')" id="tab-memories" class="py-3 px-4 text-sm font-semibold border-b-2 border-transparent text-stone-500 hover:text-stone-800 cursor-pointer">
+                    2. Fotos y Audios (<span id="memories-count">3</span>)
+                </button>
+                <button onclick="switchEditorTab('export')" id="tab-export" class="py-3 px-4 text-sm font-semibold border-b-2 border-transparent text-stone-500 hover:text-stone-800 cursor-pointer">
+                    3. Descargar Regalo
+                </button>
+            </div>
+
+            <!-- Contenido de las pestañas -->
+            <div class="p-6 flex-1 space-y-6">
+                
+                <!-- PESTAÑA 1: PORTADA Y TEMA -->
+                <div id="content-general" class="space-y-5">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-2">Estilo Visual (Tema)</label>
+                        <div class="grid grid-cols-3 gap-3">
+                            <button type="button" onclick="setTheme('dorado')" id="theme-btn-dorado"
+                                    class="p-3 rounded-xl border-2 text-left transition cursor-pointer flex flex-col gap-1">
+                                <span class="w-5 h-5 rounded-full bg-amber-500 inline-block"></span>
+                                <span class="font-semibold text-xs text-stone-800">Cálido Dorado</span>
+                            </button>
+                            <button type="button" onclick="setTheme('pastel')" id="theme-btn-pastel"
+                                    class="p-3 rounded-xl border-2 text-left transition cursor-pointer flex flex-col gap-1">
+                                <span class="w-5 h-5 rounded-full bg-pink-500 inline-block"></span>
+                                <span class="font-semibold text-xs text-stone-800">Pastel Rosa</span>
+                            </button>
+                            <button type="button" onclick="setTheme('nocturno')" id="theme-btn-nocturno"
+                                    class="p-3 rounded-xl border-2 text-left transition cursor-pointer flex flex-col gap-1">
+                                <span class="w-5 h-5 rounded-full bg-slate-900 inline-block"></span>
+                                <span class="font-semibold text-xs text-stone-800">Nocturno</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Texto pequeño superior</label>
+                        <input type="text" id="edit-subtitle" oninput="updateGeneralSettings()"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Título Principal (Nombre del cumpleañero)</label>
+                        <input type="text" id="edit-title" oninput="updateGeneralSettings()"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Mensaje de Bienvenida</label>
+                        <textarea id="edit-message" rows="3" oninput="updateGeneralSettings()"
+                                  class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
+                    </div>
+
+                    <!-- Clave secreta opcional -->
+                    <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="font-semibold text-sm text-stone-800">Clave secreta de acceso</h4>
+                                <p class="text-xs text-stone-500">Pide una contraseña antes de abrir el regalo</p>
+                            </div>
+                            <input type="checkbox" id="edit-password-enabled" onchange="updateGeneralSettings()" class="w-5 h-5 accent-amber-600 rounded cursor-pointer">
+                        </div>
+                        <div id="password-settings-fields" class="hidden space-y-2 pt-2 border-t border-stone-200">
+                            <input type="text" id="edit-password-value" placeholder="Ej: 1508 o nuestra fecha" oninput="updateGeneralSettings()"
+                                   class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm">
+                            <input type="text" id="edit-password-hint" placeholder="Pista opcional (Ej: Día que nos conocimos)" oninput="updateGeneralSettings()"
+                                   class="w-full px-3 py-2 rounded-lg border border-stone-300 text-xs">
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <button onclick="previewWelcomeScreen()" class="w-full py-2.5 px-4 rounded-xl border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-100 transition cursor-pointer">
+                            <i class="fa-solid fa-door-open mr-1.5"></i> Probar Pantalla de Bienvenida
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PESTAÑA 2: FOTOS Y NOTAS DE VOZ -->
+                <div id="content-memories" class="hidden space-y-6">
+                    
+                    <!-- Formulario para Agregar / Editar Recuerdo -->
+                    <div class="p-5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h4 id="memory-form-title" class="font-bold text-sm text-amber-900">
+                                <i class="fa-solid fa-plus-circle mr-1"></i> Agregar Nuevo Recuerdo
+                            </h4>
+                            <button id="cancel-edit-memory-btn" onclick="resetMemoryForm()" class="hidden text-xs text-stone-500 underline cursor-pointer">
+                                Cancelar edición
+                            </button>
+                        </div>
+
+                        <input type="hidden" id="memory-id">
+
+                        <!-- Subir Foto -->
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-700 mb-1">1. Fotografía del recuerdo</label>
+                            <div class="flex items-center gap-3">
+                                <img id="memory-image-preview" src="https://placehold.co/120x120/fef3c7/d97706?text=Foto" alt="Vista previa" class="w-16 h-16 rounded-lg object-cover border border-stone-300 bg-white">
+                                <label class="flex-1 cursor-pointer bg-white border border-dashed border-stone-400 hover:border-amber-500 rounded-xl p-3 text-center transition">
+                                    <span class="text-xs font-medium text-stone-700 block"><i class="fa-solid fa-image mr-1 text-amber-600"></i> Seleccionar foto desde dispositivo</span>
+                                    <span class="text-[11px] text-stone-400">JPG, PNG o WebP (se optimiza automáticamente)</span>
+                                    <input type="file" id="memory-image-input" accept="image/*" onchange="handleImageUpload(event)" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Título y Fecha -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-700 mb-1">2. Título corto (Frente Polaroid)</label>
+                                <input type="text" id="memory-caption" placeholder="Ej: Nuestro viaje a la playa"
+                                       class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-700 mb-1">3. Fecha o lugar</label>
+                                <input type="text" id="memory-date" placeholder="Ej: 14 de Febrero, 2025"
+                                       class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm">
+                            </div>
+                        </div>
+
+                        <!-- Nota larga al reverso -->
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-700 mb-1">4. Dedicatoria / Anécdota (Reverso de la Polaroid)</label>
+                            <textarea id="memory-story" rows="3" placeholder="Escribe aquí la historia completa que aparecerá al voltear la foto..."
+                                      class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm"></textarea>
+                        </div>
+
+                        <!-- Audio: Grabar o Subir -->
+                        <div class="p-3.5 rounded-xl bg-white border border-stone-200 space-y-3">
+                            <label class="block text-xs font-semibold text-stone-700">5. Nota de Voz (Graba o sube un audio)</label>
+                            
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <!-- Botón Grabar Micrófono -->
+                                <button type="button" id="record-btn" onclick="toggleRecording()"
+                                        class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer">
+                                    <i class="fa-solid fa-microphone"></i>
+                                    <span id="record-btn-text">Grabar con micrófono</span>
+                                </button>
+
+                                <!-- Botón Subir Audio -->
+                                <label class="py-2.5 px-3 rounded-xl bg-stone-50 hover:bg-stone-100 text-stone-700 border border-stone-200 text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer">
+                                    <i class="fa-solid fa-upload"></i>
+                                    <span>Subir archivo de audio</span>
+                                    <input type="file" id="memory-audio-input" accept="audio/*" onchange="handleAudioUpload(event)" class="hidden">
+                                </label>
+                            </div>
+
+                            <!-- Estado de grabación activa -->
+                            <div id="recording-indicator" class="hidden flex items-center justify-between px-3 py-2 rounded-lg bg-rose-600 text-white text-xs">
+                                <span class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-white animate-ping"></span>
+                                    Grabando nota de voz...
+                                </span>
+                                <span id="recording-timer" class="font-mono font-bold">00:00</span>
+                            </div>
+
+                            <!-- Vista previa del audio cargado/grabado -->
+                            <div id="audio-preview-box" class="hidden pt-1">
+                                <p class="text-[11px] text-emerald-700 font-medium mb-1"><i class="fa-solid fa-check-circle mr-1"></i> Audio listo para guardar:</p>
+                                <audio id="memory-audio-preview" controls class="w-full h-8"></audio>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="saveMemory()"
+                                class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow transition cursor-pointer">
+                            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Guardar Recuerdo en el Álbum
+                        </button>
+                    </div>
+
+                    <!-- Lista de recuerdos actuales -->
+                    <div>
+                        <h4 class="font-bold text-xs uppercase tracking-wider text-stone-500 mb-3">Recuerdos en el álbum (Arrastra o usa flechas)</h4>
+                        <div id="editor-memories-list" class="space-y-2.5">
+                            <!-- Se llena dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PESTAÑA 3: EXPORTAR / DESCARGAR -->
+                <div id="content-export" class="hidden space-y-5">
+                    <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-3">
+                        <h4 class="font-bold text-base flex items-center gap-2">
+                            <i class="fa-solid fa-gift text-emerald-600"></i>
+                            ¡Tu regalo está listo para compartir!
+                        </h4>
+                        <p class="text-xs leading-relaxed text-emerald-800">
+                            Al hacer clic en el botón de abajo, se descargará un archivo único llamado <strong>regalo-cumpleanos.html</strong> que contiene todas tus fotos, textos y notas de voz incrustados en su interior, con el panel de edición oculto para que el cumpleañero solo vea la sorpresa.
+                        </p>
+                        <button onclick="exportStandaloneHTML()"
+                                class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-download"></i>
+                            Descargar Página Lista (.html)
+                        </button>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2 text-xs text-stone-600">
+                        <h5 class="font-bold text-stone-800">¿Cómo enviárselo al cumpleañero?</h5>
+                        <ul class="list-disc pl-4 space-y-1.5">
+                            <li><strong>Opción 1 (Enlace web gratis):</strong> Arrastra el archivo descargado a <span class="font-mono bg-stone-200 px-1 rounded">app.netlify.com/drop</span> o súbelo a GitHub Pages para obtener un enlace directo que funcione en cualquier celular.</li>
+                            <li><strong>Opción 2 (Directo):</strong> Envíale el archivo <span class="font-mono bg-stone-200 px-1 rounded">.html</span> por correo o Google Drive para que lo abra en su navegador.</li>
+                        </ul>
+                    </div>
+
+                    <div class="pt-4 border-t border-stone-200">
+                        <button onclick="resetToDemoData()" class="text-xs text-rose-600 hover:underline cursor-pointer">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Restaurar datos de ejemplo originales
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </aside>
+
+    <!-- Reproductor de Audio Global Oculto -->
+    <audio id="global-audio-player" class="hidden"></audio>
+
+    <script>
+        /* =====================================================================
+           CONFIGURACIÓN Y ESTADO INICIAL
+        ===================================================================== */
+        const IS_EXPORTED_MODE = false; // Cambia a true automáticamente al exportar
+
+        // Generador de ilustraciones SVG de demostración en Data URL para que funcionen offline
+        function createDemoSVG(bgColor, accentColor, emoji, label) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+                <defs>
+                    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="${bgColor}"/>
+                        <stop offset="100%" stop-color="${accentColor}"/>
+                    </linearGradient>
+                </defs>
+                <rect width="600" height="600" fill="url(#g)"/>
+                <circle cx="300" cy="260" r="130" fill="rgba(255,255,255,0.25)"/>
+                <text x="300" y="295" font-size="130" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+                <text x="300" y="470" font-family="sans-serif" font-size="26" font-weight="bold" fill="rgba(255,255,255,0.9)" text-anchor="middle">${label}</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        // Genera un archivo WAV sintetizado suave (acorde de cumpleaños) para demostración inmediata
+        function createDemoChimeWav() {
+            const sampleRate = 22050;
+            const duration = 3.2;
+            const numSamples = Math.floor(sampleRate * duration);
+            const buffer = new ArrayBuffer(44 + numSamples * 2);
+            const view = new DataView(buffer);
+
+            const writeString = (offset, string) => {
+                for (let i = 0; i < string.length; i++) view.setUint8(offset + i, string.charCodeAt(i));
+            };
+
+            writeString(0, 'RIFF');
+            view.setUint32(4, 36 + numSamples * 2, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeString(36, 'data');
+            view.setUint32(40, numSamples * 2, true);
+
+            // Notas suaves de cajita musical: Sol - Sol - La - Sol - Do - Si ("Cumpleaños feliz")
+            const notes = [
+                { freq: 392.00, start: 0.0, dur: 0.35 },
+                { freq: 392.00, start: 0.4, dur: 0.35 },
+                { freq: 440.00, start: 0.8, dur: 0.6 },
+                { freq: 392.00, start: 1.45, dur: 0.6 },
+                { freq: 523.25, start: 2.1, dur: 0.5 },
+                { freq: 493.88, start: 2.65, dur: 0.55 }
+            ];
+
+            for (let i = 0; i < numSamples; i++) {
+                const t = i / sampleRate;
+                let sample = 0;
+                for (const n of notes) {
+                    if (t >= n.start && t <= n.start + n.dur) {
+                        const localT = t - n.start;
+                        const env = Math.sin(Math.PI * Math.min(1, localT / n.dur)) * Math.exp(-localT * 2.5);
+                        sample += Math.sin(2 * Math.PI * n.freq * localT) * env * 0.35;
+                    }
+                }
+                const s = Math.max(-1, Math.min(1, sample));
+                view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+            }
+
+            let binary = '';
+            const bytes = new Uint8Array(buffer);
+            for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+            return 'data:audio/wav;base64,' + btoa(binary);
+        }
+
+        const DEMO_AUDIO = createDemoChimeWav();
+
+        const DEFAULT_DATA = {
+            theme: 'dorado',
+            subtitle: 'Un detalle especial para ti',
+            title: '¡Feliz Cumpleaños, Sofía!',
+            message: 'He reunido algunos de nuestros mejores momentos, fotos y notas de voz para recordarte lo increíble que eres. Sube el volumen y disfruta.',
+            passwordEnabled: false,
+            passwordValue: '1234',
+            passwordHint: 'Nuestra fecha especial',
+            memories: [
+                {
+                    id: 'mem-1',
+                    image: createDemoSVG('#f59e0b', '#d97706', '🌅', 'Atardecer inolvidable'),
+                    caption: 'Aquella tarde frente al mar',
+                    date: '15 de Agosto, 2024',
+                    story: 'Todavía me acuerdo de lo mucho que nos reímos intentando tomar esta foto antes de que se ocultara el sol. Gracias por siempre contagiarme tu alegría y hacer que cada día normal se convierta en una aventura.',
+                    audio: DEMO_AUDIO
+                },
+                {
+                    id: 'mem-2',
+                    image: createDemoSVG('#ec4899', '#8b5cf6', '☕', 'Cafecito y charlas eternas'),
+                    caption: 'Nuestras tardes de café y risas',
+                    date: '22 de Noviembre, 2024',
+                    story: 'No importa cuánto tiempo pase, sentarnos a conversar horas y horas siempre es mi plan favorito. Eres esa persona con la que todo fluye sin esfuerzo. ¡Por muchos cafés más este nuevo año!',
+                    audio: DEMO_AUDIO
+                },
+                {
+                    id: 'mem-3',
+                    image: createDemoSVG('#10b981', '#059669', '🎂', '¡Brindemos por ti!'),
+                    caption: 'Por todos tus sueños este año',
+                    date: 'Hoy • Tu Cumpleaños',
+                    story: 'Hoy celebramos tu vida, tu bondad y todo lo que has logrado. Deseo que este nuevo capítulo venga lleno de salud, viajes y momentos tan bonitos como los que guardamos aquí. ¡Te quiero muchísimo!',
+                    audio: DEMO_AUDIO
+                }
+            ]
+        };
+
+        // Cargar datos desde localStorage o usar los de ejemplo
+        let appData = loadAppData();
+
+        function loadAppData() {
+            // Si estamos en el archivo exportado, se inyectará EMBEDDED_DATA
+            if (typeof window.EMBEDDED_GIFT_DATA !== 'undefined') {
+                return window.EMBEDDED_GIFT_DATA;
+            }
+            try {
+                const saved = localStorage.getItem('birthday_polaroid_album_v1');
+                if (saved) return JSON.parse(saved);
+            } catch (e) {
+                console.warn('No se pudo leer localStorage:', e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function saveAppData() {
+            if (IS_EXPORTED_MODE) return;
+            try {
+                localStorage.setItem('birthday_polaroid_album_v1', JSON.stringify(appData));
+            } catch (e) {
+                showToast('El álbum es muy pesado para guardar en caché, pero aún puedes descargarlo en la pestaña "Descargar Regalo".', 'warning');
+            }
+        }
+
+        /* =====================================================================
+           NOTIFICACIONES TOAST (SIN USAR ALERT)
+        ===================================================================== */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-stone-900 text-white',
+                success: 'bg-emerald-600 text-white',
+                warning: 'bg-amber-600 text-white',
+                error: 'bg-rose-600 text-white'
+            };
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all transform translate-y-0 opacity-100 pointer-events-auto`;
+            toast.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        /* =====================================================================
+           RENDERIZADO DE UI Y TEMAS
+        ===================================================================== */
+        function applyTheme(themeName) {
+            document.documentElement.setAttribute('data-theme', themeName);
+            ['dorado', 'pastel', 'nocturno'].forEach(t => {
+                const btn = document.getElementById(`theme-btn-${t}`);
+                if (btn) {
+                    if (t === themeName) {
+                        btn.classList.add('border-amber-600', 'bg-amber-50');
+                        btn.classList.remove('border-stone-200');
+                    } else {
+                        btn.classList.remove('border-amber-600', 'bg-amber-50');
+                        btn.classList.add('border-stone-200');
+                    }
+                }
+            });
+        }
+
+        function renderAll() {
+            applyTheme(appData.theme);
+
+            // Textos de portada y cabecera
+            document.getElementById('welcome-subtitle').textContent = appData.subtitle;
+            document.getElementById('welcome-title').textContent = appData.title;
+            document.getElementById('welcome-message').textContent = appData.message;
+            document.getElementById('album-header-title').textContent = appData.title;
+
+            // Clave secreta en portada
+            const passGate = document.getElementById('password-gate');
+            const passHint = document.getElementById('password-hint-display');
+            if (appData.passwordEnabled && appData.passwordValue.trim() !== '') {
+                passGate.classList.remove('hidden');
+                passHint.textContent = appData.passwordHint ? `Pista: ${appData.passwordHint}` : '';
+            } else {
+                passGate.classList.add('hidden');
+            }
+
+            // Sincronizar campos del editor
+            if (!IS_EXPORTED_MODE) {
+                document.getElementById('edit-subtitle').value = appData.subtitle;
+                document.getElementById('edit-title').value = appData.title;
+                document.getElementById('edit-message').value = appData.message;
+                document.getElementById('edit-password-enabled').checked = appData.passwordEnabled;
+                document.getElementById('edit-password-value').value = appData.passwordValue;
+                document.getElementById('edit-password-hint').value = appData.passwordHint;
+                document.getElementById('password-settings-fields').classList.toggle('hidden', !appData.passwordEnabled);
+                document.getElementById('memories-count').textContent = appData.memories.length;
+                renderEditorMemoriesList();
+            }
+
+            renderPolaroidGrid();
+        }
+
+        function renderPolaroidGrid() {
+            const grid = document.getElementById('polaroid-grid');
+            grid.innerHTML = '';
+
+            if (appData.memories.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-16 opacity-60">
+                        <p class="text-lg font-medium">Aún no hay recuerdos en el álbum.</p>
+                        <p class="text-sm mt-1">Haz clic en "Editar Regalo" para agregar fotos y notas de voz.</p>
+                    </div>`;
+                return;
+            }
+
+            appData.memories.forEach((mem) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'polaroid-wrapper perspective-1000 h-[490px] sm:h-[510px]';
+
+                const hasAudio = Boolean(mem.audio);
+
+                wrapper.innerHTML = `
+                    <div id="card-${mem.id}" class="polaroid-card w-full h-full">
+                        <div class="polaroid-inner">
+                            
+                            <!-- CARA FRONTAL DE LA POLAROID -->
+                            <div class="polaroid-front p-3.5 sm:p-4 flex flex-col justify-between">
+                                <!-- Fotografía -->
+                                <div class="relative w-full h-64 sm:h-72 bg-stone-100 rounded overflow-hidden group cursor-pointer" onclick="flipCard('${mem.id}')">
+                                    <img src="${mem.image}" alt="${escapeHtml(mem.caption)}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                                    <button type="button" class="absolute top-2.5 right-2.5 bg-black/55 hover:bg-black/75 text-white text-[11px] px-2.5 py-1 rounded-full backdrop-blur-sm flex items-center gap-1 transition">
+                                        <i class="fa-solid fa-rotate"></i> Leer nota
+                                    </button>
+                                </div>
+
+                                <!-- Texto Manuscrito -->
+                                <div class="pt-3 pb-1 text-center">
+                                    <h3 class="font-handwriting text-2xl sm:text-3xl font-bold text-stone-800 leading-tight line-clamp-1">
+                                        ${escapeHtml(mem.caption)}
+                                    </h3>
+                                    <p class="text-[11px] uppercase tracking-wider text-stone-400 font-semibold mt-0.5">
+                                        ${escapeHtml(mem.date)}
+                                    </p>
+                                </div>
+
+                                <!-- Reproductor de Nota de Voz Integrado -->
+                                <div class="mt-2 pt-2.5 border-t border-stone-100">
+                                    ${hasAudio ? `
+                                    <div id="player-box-${mem.id}" class="flex items-center gap-3 bg-stone-50 border border-stone-200/80 rounded-2xl px-3 py-2">
+                                        <button type="button" onclick="toggleAudio('${mem.id}')"
+                                                class="w-10 h-10 rounded-full flex items-center justify-center text-white shadow-md hover:scale-105 active:scale-95 transition shrink-0 cursor-pointer"
+                                                style="background-color: var(--accent);" aria-label="Reproducir nota de voz">
+                                            <i id="play-icon-${mem.id}" class="fa-solid fa-play text-xs ml-0.5"></i>
+                                        </button>
+
+                                        <!-- Ondas animadas + Barra de progreso -->
+                                        <div class="flex-1 flex flex-col gap-1.5 min-w-0">
+                                            <div class="flex items-center justify-between">
+                                                <div class="flex items-end gap-1 h-4">
+                                                    <span class="wave-bar h-1.5"></span>
+                                                    <span class="wave-bar h-3"></span>
+                                                    <span class="wave-bar h-2"></span>
+                                                    <span class="wave-bar h-4"></span>
+                                                    <span class="wave-bar h-2.5"></span>
+                                                    <span class="wave-bar h-3.5"></span>
+                                                    <span class="wave-bar h-1.5"></span>
+                                                    <span class="wave-bar h-2.5"></span>
+                                                </div>
+                                                <span id="time-display-${mem.id}" class="text-[11px] font-mono text-stone-500">0:00</span>
+                                            </div>
+                                            <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden cursor-pointer" onclick="seekAudio(event, '${mem.id}')">
+                                                <div id="progress-bar-${mem.id}" class="h-full w-0 transition-all duration-100 rounded-full" style="background-color: var(--accent);"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    ` : `
+                                    <div class="text-center py-2 text-xs text-stone-400 italic">
+                                        Sin nota de voz adjunta
+                                    </div>
+                                    `}
+                                </div>
+                            </div>
+
+                            <!-- REVERSO DE LA POLAROID (DEDICATORIA LARGA) -->
+                            <div class="polaroid-back p-6 flex flex-col justify-between">
+                                <div class="flex items-center justify-between border-b border-stone-200 pb-2">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-stone-400">${escapeHtml(mem.date)}</span>
+                                    <button type="button" onclick="flipCard('${mem.id}')" class="text-xs font-semibold text-stone-600 hover:text-stone-900 flex items-center gap-1 cursor-pointer">
+                                        <i class="fa-solid fa-rotate-left"></i> Volver a foto
+                                    </button>
+                                </div>
+
+                                <div class="my-auto py-4 overflow-y-auto max-h-72">
+                                    <h4 class="font-handwriting text-3xl font-bold text-stone-800 mb-3">${escapeHtml(mem.caption)}</h4>
+                                    <p class="font-handwriting text-2xl leading-relaxed text-stone-700 whitespace-pre-line">
+                                        ${escapeHtml(mem.story || 'Un recuerdo muy especial guardado con cariño.')}
+                                    </p>
+                                </div>
+
+                                <div class="text-center pt-2 border-t border-stone-200">
+                                    <button type="button" onclick="flipCard('${mem.id}')" class="px-4 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition cursor-pointer">
+                                        Ver fotografía
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(wrapper);
+            });
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function flipCard(id) {
+            const card = document.getElementById(`card-${id}`);
+            if (card) card.classList.toggle('flipped');
+        }
+
+        /* =====================================================================
+           PORTADA DE BIENVENIDA Y CONFETI
+        ===================================================================== */
+        function handleOpenGift() {
+            if (appData.passwordEnabled && appData.passwordValue.trim() !== '') {
+                const input = document.getElementById('password-input').value.trim();
+                if (input.toLowerCase() !== appData.passwordValue.trim().toLowerCase()) {
+                    showToast('Clave incorrecta. ¡Inténtalo de nuevo!', 'error');
+                    return;
+                }
+            }
+
+            const welcome = document.getElementById('welcome-screen');
+            const main = document.getElementById('album-main');
+
+            welcome.style.opacity = '0';
+            welcome.style.transform = 'scale(1.05)';
+            setTimeout(() => {
+                welcome.classList.add('hidden');
+                main.classList.remove('opacity-0');
+                replayConfetti();
+            }, 600);
+        }
+
+        function previewWelcomeScreen() {
+            toggleEditPanel();
+            const welcome = document.getElementById('welcome-screen');
+            document.getElementById('password-input').value = '';
+            welcome.classList.remove('hidden');
+            setTimeout(() => {
+                welcome.style.opacity = '1';
+                welcome.style.transform = 'scale(1)';
+            }, 20);
+        }
+
+        function replayConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 90,
+                    spread: 75,
+                    origin: { y: 0.6 }
+                });
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 50,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 }
+                    });
+                    confetti({
+                        particleCount: 50,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 }
+                    });
+                }, 300);
+            }
+        }
+
+        /* =====================================================================
+           REPRODUCTOR DE NOTAS DE VOZ (UNO A LA VEZ)
+        ===================================================================== */
+        const audioPlayer = document.getElementById('global-audio-player');
+        let currentPlayingId = null;
+
+        function toggleAudio(id) {
+            const memory = appData.memories.find(m => m.id === id);
+            if (!memory || !memory.audio) return;
+
+            // Si ya está sonando esta misma tarjeta, pausar/reanudar
+            if (currentPlayingId === id) {
+                if (audioPlayer.paused) {
+                    audioPlayer.play();
+                    updatePlayerUI(id, true);
+                } else {
+                    audioPlayer.pause();
+                    updatePlayerUI(id, false);
+                }
+                return;
+            }
+
+            // Detener cualquier otro audio anterior
+            if (currentPlayingId) {
+                updatePlayerUI(currentPlayingId, false);
+                resetProgressUI(currentPlayingId);
+            }
+
+            currentPlayingId = id;
+            audioPlayer.src = memory.audio;
+            audioPlayer.play().then(() => {
+                updatePlayerUI(id, true);
+            }).catch(err => {
+                console.error(err);
+                showToast('No se pudo reproducir el audio.', 'error');
+            });
+        }
+
+        function updatePlayerUI(id, isPlaying) {
+            const icon = document.getElementById(`play-icon-${id}`);
+            const box = document.getElementById(`player-box-${id}`);
+            if (icon) {
+                icon.className = isPlaying ? 'fa-solid fa-pause text-xs' : 'fa-solid fa-play text-xs ml-0.5';
+            }
+            if (box) {
+                box.classList.toggle('playing', isPlaying);
+            }
+        }
+
+        function resetProgressUI(id) {
+            const bar = document.getElementById(`progress-bar-${id}`);
+            const time = document.getElementById(`time-display-${id}`);
+            if (bar) bar.style.width = '0%';
+            if (time) time.textContent = '0:00';
+        }
+
+        function formatSeconds(sec) {
+            if (!isFinite(sec) || isNaN(sec)) return '0:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        audioPlayer.addEventListener('timeupdate', () => {
+            if (!currentPlayingId) return;
+            const bar = document.getElementById(`progress-bar-${currentPlayingId}`);
+            const time = document.getElementById(`time-display-${currentPlayingId}`);
+            if (audioPlayer.duration) {
+                const pct = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+                if (bar) bar.style.width = `${pct}%`;
+            }
+            if (time) {
+                time.textContent = formatSeconds(audioPlayer.currentTime);
+            }
+        });
+
+        audioPlayer.addEventListener('ended', () => {
+            if (currentPlayingId) {
+                updatePlayerUI(currentPlayingId, false);
+                resetProgressUI(currentPlayingId);
+                currentPlayingId = null;
+            }
+        });
+
+        function seekAudio(event, id) {
+            if (currentPlayingId !== id || !audioPlayer.duration) return;
+            const rect = event.currentTarget.getBoundingClientRect();
+            const clickX = event.clientX - rect.left;
+            const ratio = Math.max(0, Math.min(1, clickX / rect.width));
+            audioPlayer.currentTime = ratio * audioPlayer.duration;
+        }
+
+        /* =====================================================================
+           MODO EDICIÓN: PANEL, SUBIDA DE FOTOS Y GRABADORA DE VOZ
+        ===================================================================== */
+        let tempImageBase64 = '';
+        let tempAudioBase64 = '';
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let recordingInterval = null;
+        let recordingSeconds = 0;
+
+        function toggleEditPanel() {
+            const panel = document.getElementById('edit-panel');
+            const isHidden = panel.classList.contains('hidden');
+            if (isHidden) {
+                panel.classList.remove('hidden');
+                renderAll();
+            } else {
+                panel.classList.add('hidden');
+                if (mediaRecorder && mediaRecorder.state === 'recording') {
+                    stopRecording();
+                }
+            }
+        }
+
+        function switchEditorTab(tab) {
+            ['general', 'memories', 'export'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const content = document.getElementById(`content-${t}`);
+                if (t === tab) {
+                    btn.classList.add('border-amber-600', 'text-amber-700');
+                    btn.classList.remove('border-transparent', 'text-stone-500');
+                    content.classList.remove('hidden');
+                } else {
+                    btn.classList.remove('border-amber-600', 'text-amber-700');
+                    btn.classList.add('border-transparent', 'text-stone-500');
+                    content.classList.add('hidden');
+                }
+            });
+        }
+
+        function setTheme(themeName) {
+            appData.theme = themeName;
+            saveAppData();
+            renderAll();
+        }
+
+        function updateGeneralSettings() {
+            appData.subtitle = document.getElementById('edit-subtitle').value;
+            appData.title = document.getElementById('edit-title').value;
+            appData.message = document.getElementById('edit-message').value;
+            appData.passwordEnabled = document.getElementById('edit-password-enabled').checked;
+            appData.passwordValue = document.getElementById('edit-password-value').value;
+            appData.passwordHint = document.getElementById('edit-password-hint').value;
+            saveAppData();
+            renderAll();
+        }
+
+        // Redimensionar y comprimir imagen para que el HTML final sea ligero y rápido
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_SIZE = 900;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height && width > MAX_SIZE) {
+                        height *= MAX_SIZE / width;
+                        width = MAX_SIZE;
+                    } else if (height > MAX_SIZE) {
+                        width *= MAX_SIZE / height;
+                        height = MAX_SIZE;
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    tempImageBase64 = canvas.toDataURL('image/jpeg', 0.85);
+                    document.getElementById('memory-image-preview').src = tempImageBase64;
+                    showToast('Foto cargada correctamente', 'success');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Subir archivo de audio desde dispositivo
+        function handleAudioUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > 12 * 1024 * 1024) {
+                showToast('El audio supera los 12 MB. Intenta con uno más corto para que la página cargue rápido.', 'warning');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                tempAudioBase64 = e.target.result;
+                const previewBox = document.getElementById('audio-preview-box');
+                const audioEl = document.getElementById('memory-audio-preview');
+                audioEl.src = tempAudioBase64;
+                previewBox.classList.remove('hidden');
+                showToast('Audio cargado correctamente', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Grabación de voz con MediaRecorder API
+        async function toggleRecording() {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                stopRecording();
+                return;
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast('Tu navegador no permite grabar micrófono aquí. Usa la opción "Subir archivo de audio".', 'error');
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                recordedChunks = [];
+                mediaRecorder = new MediaRecorder(stream);
+
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) recordedChunks.push(e.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        tempAudioBase64 = reader.result;
+                        const previewBox = document.getElementById('audio-preview-box');
+                        const audioEl = document.getElementById('memory-audio-preview');
+                        audioEl.src = tempAudioBase64;
+                        previewBox.classList.remove('hidden');
+                        showToast('¡Nota de voz grabada!', 'success');
+                    };
+                    reader.readAsDataURL(blob);
+                    stream.getTracks().forEach(track => track.stop());
+                };
+
+                mediaRecorder.start();
+                recordingSeconds = 0;
+                document.getElementById('recording-indicator').classList.remove('hidden');
+                document.getElementById('record-btn-text').textContent = 'Detener grabación';
+                document.getElementById('recording-timer').textContent = '00:00';
+
+                recordingInterval = setInterval(() => {
+                    recordingSeconds++;
+                    const m = Math.floor(recordingSeconds / 60);
+                    const s = recordingSeconds % 60;
+                    document.getElementById('recording-timer').textContent = `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+                }, 1000);
+
+            } catch (err) {
+                console.error(err);
+                showToast('Permiso de micrófono denegado o no disponible.', 'error');
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+            }
+            clearInterval(recordingInterval);
+            document.getElementById('recording-indicator').classList.add('hidden');
+            document.getElementById('record-btn-text').textContent = 'Grabar con micrófono';
+        }
+
+        function saveMemory() {
+            const editId = document.getElementById('memory-id').value;
+            const caption = document.getElementById('memory-caption').value.trim() || 'Momento especial';
+            const date = document.getElementById('memory-date').value.trim() || 'Recuerdo';
+            const story = document.getElementById('memory-story').value.trim();
+
+            if (editId) {
+                const index = appData.memories.findIndex(m => m.id === editId);
+                if (index !== -1) {
+                    appData.memories[index] = {
+                        ...appData.memories[index],
+                        image: tempImageBase64 || appData.memories[index].image,
+                        caption,
+                        date,
+                        story,
+                        audio: tempAudioBase64 !== '' ? tempAudioBase64 : appData.memories[index].audio
+                    };
+                    showToast('Recuerdo actualizado', 'success');
+                }
+            } else {
+                const newMem = {
+                    id: 'mem-' + Date.now(),
+                    image: tempImageBase64 || createDemoSVG('#f59e0b', '#d97706', '📸', caption),
+                    caption,
+                    date,
+                    story,
+                    audio: tempAudioBase64 || ''
+                };
+                appData.memories.push(newMem);
+                showToast('¡Nuevo recuerdo agregado al álbum!', 'success');
+            }
+
+            resetMemoryForm();
+            saveAppData();
+            renderAll();
+        }
+
+        function editMemory(id) {
+            const mem = appData.memories.find(m => m.id === id);
+            if (!mem) return;
+
+            document.getElementById('memory-form-title').innerHTML = '<i class="fa-solid fa-pen mr-1"></i> Editando Recuerdo';
+            document.getElementById('cancel-edit-memory-btn').classList.remove('hidden');
+            document.getElementById('memory-id').value = mem.id;
+            document.getElementById('memory-caption').value = mem.caption;
+            document.getElementById('memory-date').value = mem.date;
+            document.getElementById('memory-story').value = mem.story;
+            document.getElementById('memory-image-preview').src = mem.image;
+
+            tempImageBase64 = mem.image;
+            tempAudioBase64 = mem.audio || '';
+
+            const previewBox = document.getElementById('audio-preview-box');
+            const audioEl = document.getElementById('memory-audio-preview');
+            if (mem.audio) {
+                audioEl.src = mem.audio;
+                previewBox.classList.remove('hidden');
+            } else {
+                previewBox.classList.add('hidden');
+            }
+
+            document.getElementById('content-memories').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetMemoryForm() {
+            document.getElementById('memory-form-title').innerHTML = '<i class="fa-solid fa-plus-circle mr-1"></i> Agregar Nuevo Recuerdo';
+            document.getElementById('cancel-edit-memory-btn').classList.add('hidden');
+            document.getElementById('memory-id').value = '';
+            document.getElementById('memory-caption').value = '';
+            document.getElementById('memory-date').value = '';
+            document.getElementById('memory-story').value = '';
+            document.getElementById('memory-image-input').value = '';
+            document.getElementById('memory-audio-input').value = '';
+            document.getElementById('memory-image-preview').src = 'https://placehold.co/120x120/fef3c7/d97706?text=Foto';
+            document.getElementById('audio-preview-box').classList.add('hidden');
+            tempImageBase64 = '';
+            tempAudioBase64 = '';
+        }
+
+        function deleteMemory(id) {
+            appData.memories = appData.memories.filter(m => m.id !== id);
+            saveAppData();
+            renderAll();
+            showToast('Recuerdo eliminado', 'info');
+        }
+
+        function moveMemory(index, direction) {
+            const newIndex = index + direction;
+            if (newIndex < 0 || newIndex >= appData.memories.length) return;
+            const temp = appData.memories[index];
+            appData.memories[index] = appData.memories[newIndex];
+            appData.memories[newIndex] = temp;
+            saveAppData();
+            renderAll();
+        }
+
+        function renderEditorMemoriesList() {
+            const list = document.getElementById('editor-memories-list');
+            list.innerHTML = '';
+
+            appData.memories.forEach((mem, idx) => {
+                const item = document.createElement('div');
+                item.className = 'flex items-center gap-3 p-2.5 rounded-xl bg-white border border-stone-200 shadow-sm';
+                item.innerHTML = `
+                    <img src="${mem.image}" class="w-12 h-12 rounded-lg object-cover shrink-0 border border-stone-200">
+                    <div class="flex-1 min-w-0">
+                        <p class="font-semibold text-xs text-stone-800 truncate">${escapeHtml(mem.caption)}</p>
+                        <p class="text-[11px] text-stone-400 truncate">${escapeHtml(mem.date)} • ${mem.audio ? '🎵 Con audio' : 'Sin audio'}</p>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button onclick="moveMemory(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-1.5 text-stone-400 hover:text-stone-700 disabled:opacity-30 cursor-pointer" title="Subir">
+                            <i class="fa-solid fa-arrow-up text-xs"></i>
+                        </button>
+                        <button onclick="moveMemory(${idx}, 1)" ${idx === appData.memories.length - 1 ? 'disabled' : ''} class="p-1.5 text-stone-400 hover:text-stone-700 disabled:opacity-30 cursor-pointer" title="Bajar">
+                            <i class="fa-solid fa-arrow-down text-xs"></i>
+                        </button>
+                        <button onclick="editMemory('${mem.id}')" class="p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg cursor-pointer" title="Editar">
+                            <i class="fa-solid fa-pen text-xs"></i>
+                        </button>
+                        <button onclick="deleteMemory('${mem.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer" title="Eliminar">
+                            <i class="fa-solid fa-trash text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function resetToDemoData() {
+            localStorage.removeItem('birthday_polaroid_album_v1');
+            appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            renderAll();
+            showToast('Se restauraron los recuerdos de ejemplo', 'info');
+        }
+
+        /* =====================================================================
+           EXPORTACIÓN DE ARCHIVO HTML AUTÓNOMO LISTO PARA COMPARTIR
+        ===================================================================== */
+        function exportStandaloneHTML() {
+            // Detener cualquier audio antes de exportar
+            if (!audioPlayer.paused) audioPlayer.pause();
+
+            // Clonar el documento actual
+            const docClone = document.documentElement.cloneNode(true);
+
+            // Asegurar que la portada esté visible y el álbum listo para abrirse al cargar
+            const welcomeClone = docClone.querySelector('#welcome-screen');
+            if (welcomeClone) {
+                welcomeClone.classList.remove('hidden');
+                welcomeClone.style.opacity = '1';
+                welcomeClone.style.transform = 'scale(1)';
+            }
+            const mainClone = docClone.querySelector('#album-main');
+            if (mainClone) {
+                mainClone.classList.add('opacity-0');
+            }
+
+            // Eliminar los controles de edición y el panel de edición en la versión final
+            const floatingControls = docClone.querySelector('#floating-controls');
+            if (floatingControls) floatingControls.remove();
+            const editPanel = docClone.querySelector('#edit-panel');
+            if (editPanel) editPanel.remove();
+
+            // Limpiar cuadrícula temporal (se renderiza al abrir con los datos incrustados)
+            const gridClone = docClone.querySelector('#polaroid-grid');
+            if (gridClone) gridClone.innerHTML = '';
+
+            // Actualizar título de pestaña
+            const titleTag = docClone.querySelector('title');
+            if (titleTag) titleTag.textContent = appData.title;
+
+            // Inyectar los datos personalizados directamente en una etiqueta <script> antes del script principal
+            const dataScript = document.createElement('script');
+            dataScript.textContent = `window.EMBEDDED_GIFT_DATA = ${JSON.stringify(appData)};`;
+            docClone.querySelector('head').appendChild(dataScript);
+
+            const finalHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
+            const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'regalo-cumpleanos.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('¡Archivo regalo-cumpleanos.html descargado!', 'success');
+        }
+
+        // Inicialización al cargar
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAll();
+        });
+    </script>
+</body>
+</html>
